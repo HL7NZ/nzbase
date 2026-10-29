@@ -66,3 +66,8 @@ node scripts/fetch-nzhts-resources.js
 ```
 
 For more detail see the [Scripts README.md](/scripts).
+
+
+### Publication of milestone versions
+
+Milestone releases should be published using the IG Publisher's `-go-publish` mode. Config and documentation covering this is located in this repo: [HL7NZ/nz-base-publication-config](https://github.com/HL7NZ/nz-base-publication-config).
