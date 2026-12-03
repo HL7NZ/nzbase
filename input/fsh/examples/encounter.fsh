@@ -116,3 +116,79 @@ Usage: #example
 * encounter = Reference(Encounter/encounter-pharmacy-flu-vaccination)
 * occurrenceDateTime = "2026-04-20T14:10:00+12:00"
 * performer.actor = Reference(Organization/organization-community-pharmacy)
+
+
+//=== NES qualified encounter (minimal) ===
+// Only status, class and period - adding anything else (subject, type, serviceType, ...) breaks NesEncounter conformance
+Instance: encounter-nes-qualified-minimal
+InstanceOf: NzEncounter
+Title: "Minimal encounter compatible with NES"
+Description: "A finished primary care encounter carrying only the elements permitted by the NES qualified-encounter profile (status, class, period). Conforms to both NzEncounter and NesEncounter."
+Usage: #example
+
+* status = #finished
+* class = http://terminology.hl7.org/CodeSystem/v3-ActCode#AMB "ambulatory"
+* period.start = "2026-06-15T09:30:00+12:00"
+* period.end = "2026-06-15T09:45:00+12:00"
+
+
+//=== NMDS: one admission reported as two events ===
+// NMDS code table values are carried as text - the NMDS code tables have no FHIR code system URLs yet
+Instance: encounter-nmds-admission
+InstanceOf: NzEncounter
+Title: "Hospital admission (encompassing NMDS events)"
+Description: "An acute inpatient admission that is reported to NMDS as two events. Each event is a separate Encounter that references this one through partOf."
+Usage: #example
+
+* status = #finished
+* class = http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP "inpatient encounter"
+* priority = http://terminology.hl7.org/CodeSystem/v3-ActPriority#EM "emergency"
+* priority.text = "NMDS admission type AC - Acute"
+* subject = Reference(Patient/patient-nhi)
+* period.start = "2026-11-02T14:20:00+13:00"
+* period.end = "2026-11-12T11:00:00+13:00"
+* hospitalization.admitSource.text = "NMDS admission source R - Routine admission"
+* hospitalization.dischargeDisposition.text = "NMDS event end type DR - Ended routinely"
+* serviceProvider.display = "Example Hospital"
+
+Instance: encounter-nmds-event-medicine
+InstanceOf: NzEncounter
+Title: "NMDS event: general medicine (statistical discharge)"
+Description: "The first NMDS event of the admission: general medicine, ending with event end type DW (discharge to another service within the same facility)."
+Usage: #example
+
+* identifier.type.text = "NMDS PMS unique identifier"
+* identifier.value = "PMS0012345678"
+* status = #finished
+* class = http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP "inpatient encounter"
+* type.text = "NMDS event type IP - Non-psychiatric inpatient event"
+* serviceType = http://snomed.info/sct#700232004 "General medicine service"
+* serviceType.text = "General medicine"
+* priority = http://terminology.hl7.org/CodeSystem/v3-ActPriority#EM "emergency"
+* priority.text = "NMDS admission type AC - Acute"
+* subject = Reference(Patient/patient-nhi)
+* period.start = "2026-11-02T14:20:00+13:00"
+* period.end = "2026-11-06T10:00:00+13:00"
+* hospitalization.admitSource.text = "NMDS admission source R - Routine admission"
+* hospitalization.dischargeDisposition.text = "NMDS event end type DW - Discharge to other service within same facility"
+* partOf = Reference(Encounter/encounter-nmds-admission)
+
+// No priority or admitSource - not illustrated for an internal statistical transfer
+Instance: encounter-nmds-event-rehabilitation
+InstanceOf: NzEncounter
+Title: "NMDS event: rehabilitation"
+Description: "The second NMDS event of the admission: rehabilitation in the same facility, ending routinely (DR)."
+Usage: #example
+
+* identifier.type.text = "NMDS PMS unique identifier"
+* identifier.value = "PMS0012345679"
+* status = #finished
+* class = http://terminology.hl7.org/CodeSystem/v3-ActCode#IMP "inpatient encounter"
+* type.text = "NMDS event type IP - Non-psychiatric inpatient event"
+* serviceType = http://snomed.info/sct#310129007 "Rehabilitation service"
+* serviceType.text = "Assessment, treatment and rehabilitation"
+* subject = Reference(Patient/patient-nhi)
+* period.start = "2026-11-06T10:00:00+13:00"
+* period.end = "2026-11-12T11:00:00+13:00"
+* hospitalization.dischargeDisposition.text = "NMDS event end type DR - Ended routinely"
+* partOf = Reference(Encounter/encounter-nmds-admission)
