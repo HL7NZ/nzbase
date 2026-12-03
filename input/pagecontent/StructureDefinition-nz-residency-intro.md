@@ -12,7 +12,7 @@ A residence class visa' includes both a resident visa and a permanent resident v
 
 ```
   ...
-  <extension url="http://hl7.org.nz/fhir/StructureDefinition/nz-residency-status">
+  <extension url="http://hl7.org.nz/fhir/StructureDefinition/nz-residency">
     <extension url="status">
       <valueCodeableConcept>
         <coding>
@@ -38,4 +38,4 @@ A residence class visa' includes both a resident visa and a permanent resident v
 
 **Example instances**
 
-[Patient with nz-residency indicated](Patient-patient-nz-residency-status.html)
+[Patient with nz-residency indicated](Patient-patient-nz-residency.html)
