@@ -28,7 +28,7 @@ The reason for the encounter, and any procedures, immunisations or other interve
 | `OBSENC` | observation encounter | Observation without inpatient admission |
 | `PRENC` | pre-admission | Pre-admission assessment |
 
-In NZ, "acute" often means an unplanned admission, as opposed to an elective one. In FHIR, `ACUTE` means acute-care inpatient treatment, as opposed to non-acute care such as rehabilitation (`NONAC`). It describes the kind of care, not whether the admission was planned, so an elective surgical admission is `ACUTE`. Record planned or unplanned using `priority`. NZ Base could just use IMP or it could decide to just use ACUTE and NONAC, to reduce confusion. Or all three could be used, with IMP for when the care type is unknown. This should be based on requiements. 
+In NZ, "acute" often means an unplanned admission, as opposed to an elective one. In FHIR, `ACUTE` means acute-care inpatient treatment, as opposed to non-acute care such as rehabilitation (`NONAC`). It describes the kind of care, not whether the admission was planned, so an elective surgical admission is `ACUTE`. Record planned or unplanned using `priority`. NZ Base could just use IMP or it could decide to just use ACUTE and NONAC, to reduce confusion. Or all three could be used, with IMP for when the care type is unknown. Requires further analysis. 
 
 #### `serviceType`
 
@@ -63,7 +63,7 @@ The organisation providing the service, such as a pharmacy, is recorded in `serv
 
 ### Relationship to other New Zealand specifications
 
-NzEncounter is the base Encounter profile for New Zealand. Several national specifications use Encounter for narrower purposes. This section records how they align with NzEncounter, so that an Encounter recorded for one purpose can be reused for another without transformation.
+NzEncounter is the base Encounter profile for New Zealand. Several national specifications use Encounter for narrower purposes. This section records how they align with NzEncounter.
 
 **Principle: keep NzEncounter's mandatory elements minimal.** NzEncounter requires only `status` and `class`. Specifications built on NZ Base may make elements mandatory, prohibit elements or add extensions. NZ Base itself avoids making further elements mandatory, because that would break specifications that deliberately carry a minimal Encounter (see NES below). Requirements such as a mandatory `subject` or `serviceType` belong in profiles derived from NzEncounter.
 
@@ -139,7 +139,7 @@ Use `classHistory` only for changes of care setting within a single event. Becau
 
 * All NMDS events (event types IP, IM and BT) are admitted patient care: use class `IMP`, including for same-day admissions, which NMDS reports as inpatient events.
 * The NMDS event type is not an encounter class. A psychiatric inpatient event (IM) is `IMP` with a mental health `serviceType`.
-* NMDS admission type AC ("Acute") means an unplanned admission, which is about urgency. Record it in `priority`. It is **not** the ActCode `ACUTE` class, which describes an acute level of inpatient care.
+* NMDS admission type AC ("Acute") means an unplanned admission, which is about urgency. FHIR typically models this as `priority` and  **not** using the ActCode `ACUTE` class, which describes an acute level of inpatient care (and not whether it was planned or not).
 
 **Mapping**
 
@@ -172,11 +172,11 @@ These examples show one acute admission that produced two NMDS events: general m
 
 NMDS code table values are carried as `text` in these examples because the NMDS code tables do not yet have FHIR code system URLs.
 
-**Open issues**
+**Would need deciding:**
 
 * FHIR CodeSystems for the NMDS code tables (event type, admission source, admission type, event end type, health specialty, diagnosis type) would need publishing.
 * A ConceptMap from NMDS health specialty codes to the NZ service type refset, also usable for NNPAC.
 * Naming systems for ICD-10-AM and ACHI (with the edition in `Coding.version`), for NMDS identifiers, and for legacy facility and agency codes or their mapping to HPI.
-* How to represent funding (principal purchaser, funding agency, ACC claim number). NNPAC needs this too, so it may belong in NZ Base.
+* How to represent funding (principal purchaser, funding agency, ACC claim number).
 * Where to record the condition onset flag (present on admission or arising during the episode). R4 Encounter.diagnosis has no element for it.
 * How to record demographics as at the event (versioned `subject` reference or contained snapshot).
